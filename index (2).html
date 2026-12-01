@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Cofre · Painel</title>
+<meta name="theme-color" content="#0a0a0d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0d'/%3E%3Cpath d='M23 31v-6a9 9 0 0 1 18 0v6' fill='none' stroke='%23e5b567' stroke-width='4.5' stroke-linecap='round'/%3E%3Crect x='18' y='30' width='28' height='21' rx='4' fill='%23e5b567'/%3E%3Ccircle cx='32' cy='39' r='3' fill='%230a0a0d'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: dark;
+    --fundo: #0a0a0d; --sup: #131318; --sup2: #1b1b22; --lateral: #0e0e12; --borda: #2a2a33;
+    --ouro: #e5b567; --ouro-claro: #f3d79a; --ouro-escuro: #b8873a; --sobre-ouro: #1b1407;
+    --verde: #34d399; --alerta: #fb923c; --perigo: #f87171;
+    --texto: #f3f1ec; --muted: #9b9ba7;
+    --raio: 20px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--texto);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background:
+      radial-gradient(900px 480px at 78% -8%, rgba(229, 181, 103, .10) 0%, transparent 60%),
+      var(--fundo);
+    background-attachment: fixed;
+  }
+  h1 { font-size: 1.9rem; margin: 0 0 4px; letter-spacing: -.02em; font-weight: 700; }
+  h2 { font-size: 1.1rem; margin: 22px 0 10px; }
+  p { margin: 6px 0; line-height: 1.5; }
+  a { color: var(--ouro); }
+  .muted { color: var(--muted); }
+  .erro { color: var(--perigo); } .ok { color: var(--verde); } .aviso { color: var(--alerta); }
+  .mono { font-family: ui-monospace, monospace; word-break: break-all; }
+  small { font-size: .82rem; }
+
+  .app { display: flex; min-height: 100vh; }
+  .lateral {
+    width: 248px; flex-shrink: 0; background: var(--lateral);
+    border-right: 1px solid var(--borda); padding: 22px 14px;
+    position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 6px;
+  }
+  .marca {
+    display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.3rem;
+    letter-spacing: -.02em; margin: 0 6px 18px;
+  }
+  .nav {
+    text-align: left; padding: 12px 14px; border: 1px solid transparent; border-radius: 14px; cursor: pointer;
+    background: transparent; color: var(--muted); font: inherit; font-weight: 600;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .nav:hover { background: rgba(229, 181, 103, .08); color: var(--texto); }
+  .nav.ativo {
+    background: rgba(229, 181, 103, .14); color: var(--ouro-claro);
+    border-color: rgba(229, 181, 103, .28);
+  }
+  .espaco { flex: 1; }
+  .conta { color: var(--muted); word-break: break-all; padding: 0 6px; }
+  .principal { flex: 1; padding: 32px; max-width: 1020px; min-width: 0; }
+
+  .cartao {
+    background: linear-gradient(145deg, var(--sup2), var(--sup));
+    border: 1px solid var(--borda); border-radius: var(--raio);
+    padding: 18px; margin: 14px 0;
+  }
+  .cartao.interno { background: var(--fundo); border-radius: 16px; }
+  .hero {
+    display: flex; align-items: center; gap: 22px; flex-wrap: wrap;
+    background:
+      radial-gradient(500px 200px at 0% 0%, rgba(229, 181, 103, .14), transparent 70%),
+      linear-gradient(145deg, var(--sup2), var(--sup));
+  }
+  .topo { display: flex; align-items: center; gap: 12px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .stats .cartao { margin: 0; }
+  .stat-valor { font-size: 1.5rem; font-weight: 700; margin-top: 6px; letter-spacing: -.02em; }
+
+  label { display: block; font-size: .88rem; color: var(--muted); }
+  input {
+    width: 100%; padding: 13px 14px; margin: 6px 0 14px; border-radius: 14px;
+    border: 1px solid var(--borda); background: var(--fundo); color: var(--texto); font-size: 1rem;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus { outline: none; border-color: var(--ouro); box-shadow: 0 0 0 3px rgba(229, 181, 103, .22); }
+
+  button { font: inherit; cursor: pointer; }
+  .btn {
+    padding: 12px 20px; margin: 4px 8px 4px 0; border: 0; border-radius: 14px;
+    background: linear-gradient(180deg, var(--ouro-claro), var(--ouro));
+    color: var(--sobre-ouro); font-weight: 700;
+    transition: transform .1s, filter .15s;
+  }
+  .btn:hover { filter: brightness(1.06); }
+  .btn:active { transform: scale(.98); }
+  .btn.sec { background: var(--sup2); color: var(--texto); border: 1px solid var(--borda); }
+  .btn.perigo { background: var(--perigo); color: #2a0a0a; }
+  .btn:disabled { opacity: .5; }
+
+  .grade { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0; }
+  .acao {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    padding: 18px 10px; border-radius: 18px; border: 1px solid var(--borda);
+    background: var(--sup); color: var(--texto); font-weight: 600; font-size: .95rem;
+    transition: border-color .15s, background .15s, transform .1s;
+  }
+  .acao span { font-size: 1.5rem; }
+  .acao:hover { border-color: var(--ouro); background: var(--sup2); }
+  .acao:active { transform: scale(.98); }
+  .acao.perigo { grid-column: 1 / -1; color: #fecaca; border-color: #5c2222; background: rgba(248, 113, 113, .06); }
+  .acao.perigo:hover { border-color: var(--perigo); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+  .chip, .selo {
+    display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: .8rem; font-weight: 600;
+  }
+  .chip.verde, .selo.verde { background: rgba(52, 211, 153, .15); color: var(--verde); }
+  .chip.alerta, .selo.alerta { background: rgba(251, 146, 60, .15); color: var(--alerta); }
+  .chip.ouro, .selo.ouro { background: rgba(229, 181, 103, .16); color: var(--ouro-claro); }
+  .selo.perigo { background: rgba(248, 113, 113, .15); color: var(--perigo); }
+  .linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .status { min-height: 1.2em; }
+  .login { max-width: 420px; margin: 9vh auto; padding: 20px; text-align: center; }
+  .login .cartao { text-align: left; }
+  .login h1 { margin-top: 8px; }
+  .login .btn { width: 100%; margin: 4px 0; }
+
+  @media (max-width: 860px) {
+    .app { flex-direction: column; }
+    .lateral {
+      width: auto; height: auto; position: static; flex-direction: row; flex-wrap: wrap;
+      align-items: center; border-right: 0; border-bottom: 1px solid var(--borda); padding: 12px;
+    }
+    .marca { width: 100%; margin-bottom: 4px; }
+    .nav { padding: 8px 8px; font-size: .86rem; }
+    .lateral { gap: 2px; }
+    .espaco { display: none; }
+    .conta { width: 100%; order: 10; }
+    .principal { padding: 18px 16px 32px; }
+    h1 { font-size: 1.6rem; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import {
+  getAuth, setPersistence, browserSessionPersistence,
+  signInWithEmailAndPassword, signOut, onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import {
+  getFirestore, collection, getDocs, doc, getDoc, setDoc, deleteDoc,
+  onSnapshot, serverTimestamp, query, orderBy, limit
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBtufw1kTj6b-8zurdBFtbdVuMGOCCOsxs",
+  authDomain: "cofre-f8dc5.firebaseapp.com",
+  projectId: "cofre-f8dc5",
+  appId: "1:1055406605843:web:e7ec607be53ff93e58a1e6"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+await setPersistence(auth, browserSessionPersistence);
+
+const raiz = document.getElementById("app");
+let ocioso = null;
+let secao = "inicio";
+let contadorRender = 0;
+
+const ROTULOS = {
+  bloquear: "Bloquear cofre",
+  encerrar: "Encerrar sessões",
+  localizar: "Localizar",
+  pedir_backup: "Pedir backup",
+  apagar: "Apagar aparelho"
+};
+const NAV = [
+  ["inicio", "Início"],
+  ["aparelhos", "Aparelhos"],
+  ["vincular", "Vincular"],
+  ["atividade", "Atividade"]
+];
+
+function h(tag, props = {}, ...filhos) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "class") el.className = v;
+    else el.setAttribute(k, v);
+  }
+  for (const f of filhos) el.append(f);
+  return el;
+}
+
+function s(tag, attrs = {}, ...filhos) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  for (const f of filhos) el.append(f);
+  return el;
+}
+
+function iconeEscudo(tamanho, cor = "#e5b567") {
+  const id = "g" + Math.random().toString(36).slice(2, 8);
+  return s("svg", { viewBox: "0 0 100 120", width: String(tamanho), height: String(Math.round(tamanho * 1.2)) },
+    s("defs", {},
+      s("linearGradient", { id, x1: "0", y1: "0", x2: "0", y2: "1" },
+        s("stop", { offset: "0", "stop-color": cor, "stop-opacity": "0.55" }),
+        s("stop", { offset: "1", "stop-color": cor, "stop-opacity": "0.08" }))),
+    s("path", {
+      d: "M50 4 L90 18 V58 C90 88 70 108 50 116 C30 108 10 88 10 58 V18 Z",
+      fill: "url(#" + id + ")", stroke: cor, "stroke-width": "4"
+    }),
+    s("rect", { x: "36", y: "54", width: "28", height: "22", rx: "4", fill: "#f3f1ec" }),
+    s("path", { d: "M42 54 V47 a8 8 0 0 1 16 0 V54", stroke: "#f3f1ec", "stroke-width": "5", fill: "none" }));
+}
+
+function reiniciarOcioso() {
+  clearTimeout(ocioso);
+  ocioso = setTimeout(() => signOut(auth), 5 * 60 * 1000);
+}
+["click", "keydown", "touchstart"].forEach((ev) => addEventListener(ev, () => {
+  if (auth.currentUser) reiniciarOcioso();
+}));
+
+function ms(ts) {
+  return ts && ts.toMillis ? ts.toMillis() : 0;
+}
+
+function quando(ts) {
+  return ts && ts.toDate ? ts.toDate().toLocaleString("pt-BR") : "sem registro";
+}
+
+function chip(texto, cor) {
+  return h("span", { class: "chip " + cor }, texto);
+}
+
+function seloStatus(status) {
+  const mapa = {
+    executado: ["Sucesso", "verde"],
+    pendente: ["Pendente", "ouro"],
+    recusado: ["Recusado", "alerta"],
+    falhou: ["Falhou", "perigo"],
+    expirado: ["Expirado", "alerta"]
+  };
+  const [texto, cor] = mapa[status] || [String(status), "ouro"];
+  return h("span", { class: "selo " + cor }, texto);
+}
+
+function resumo(resultado) {
+  const r = String(resultado);
+  return r.startsWith("loc:") ? "localização recebida" : r.slice(0, 80);
+}
+
+/* ---------- Login ---------- */
+
+function telaLogin(mensagem) {
+  const email = h("input", { type: "email", autocomplete: "username" });
+  const senha = h("input", { type: "password", autocomplete: "current-password" });
+  const aviso = h("p", { class: "erro" }, mensagem || "");
+  const botao = h("button", { class: "btn" }, "Entrar");
+  botao.onclick = async () => {
+    botao.disabled = true;
+    try {
+      await signInWithEmailAndPassword(auth, email.value.trim(), senha.value);
+    } catch (e) {
+      aviso.textContent = "Não foi possível entrar. Confira e-mail e senha.";
+      botao.disabled = false;
+    }
+  };
+  raiz.replaceChildren(
+    h("div", { class: "login" },
+      iconeEscudo(72),
+      h("h1", {}, "Cofre"),
+      h("p", { class: "muted" }, "Painel de gerenciamento remoto"),
+      h("div", { class: "cartao" },
+        h("label", {}, "E-mail"), email,
+        h("label", {}, "Senha"), senha,
+        botao, aviso))
+  );
+}
+
+/* ---------- Estrutura ---------- */
+
+function moldura(user, atual, conteudo) {
+  const botoes = NAV.map(([id, nome]) => {
+    const b = h("button", { class: "nav" + (id === atual ? " ativo" : "") }, nome);
+    b.onclick = () => {
+      secao = id;
+      render(auth.currentUser);
+    };
+    return b;
+  });
+  const sair = h("button", { class: "nav" }, "Sair");
+  sair.onclick = () => signOut(auth);
+  const lateral = h("nav", { class: "lateral" },
+    h("div", { class: "marca" }, iconeEscudo(26), h("span", {}, "Cofre")),
+    ...botoes,
+    h("div", { class: "espaco" }),
+    h("small", { class: "conta" }, user.email),
+    sair);
+  const principal = h("main", { class: "principal" }, conteudo);
+  raiz.replaceChildren(h("div", { class: "app" }, lateral, principal));
+  return principal;
+}
+
+async function render(user) {
+  const meu = ++contadorRender;
+  const principal = moldura(user, secao, h("p", { class: "muted" }, "Carregando…"));
+  try {
+    let no;
+    if (secao === "inicio") no = await telaInicio();
+    else if (secao === "aparelhos") no = await telaAparelhos();
+    else if (secao === "vincular") no = telaVincular(user);
+    else no = await telaAtividade();
+    if (meu === contadorRender) principal.replaceChildren(no);
+  } catch (e) {
+    if (meu === contadorRender) {
+      principal.replaceChildren(
+        h("p", { class: "erro" }, "Não foi possível carregar. Confira as regras do Firestore."));
+    }
+  }
+}
+
+/* ---------- Dados ---------- */
+
+async function lerEstado(id) {
+  try {
+    const snap = await getDoc(doc(db, "dispositivos", id, "estado", "atual"));
+    return snap.exists() ? snap.data() : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+async function carregarAparelhos() {
+  const snap = await getDocs(collection(db, "dispositivos"));
+  const lista = [];
+  for (const d of snap.docs) {
+    lista.push({ id: d.id, nome: d.data().nome || "Aparelho", estado: await lerEstado(d.id) });
+  }
+  return lista;
+}
+
+/* ---------- Comandos ---------- */
+
+function hex(bytes) {
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function calcularProva(senha, saltB64, desafio, idComando) {
+  const enc = new TextEncoder();
+  const sal = Uint8Array.from(atob(saltB64), (c) => c.charCodeAt(0));
+  const base = await crypto.subtle.importKey("raw", enc.encode(senha), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", salt: sal, iterations: 210000, hash: "SHA-256" }, base, 256);
+  const chave = await crypto.subtle.importKey(
+    "raw", bits, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const assinatura = await crypto.subtle.sign(
+    "HMAC", chave, enc.encode(desafio + "|" + idComando + "|apagar"));
+  return hex(new Uint8Array(assinatura));
+}
+
+function mostrarResultado(c, status) {
+  status.replaceChildren();
+  status.className = "status " + (c.status === "executado" ? "ok" : "erro");
+  const r = String(c.resultado || c.status);
+  if (c.status === "executado" && r.startsWith("loc:")) {
+    const [lat, lng, prec, min] = r.slice(4).split(",").map(Number);
+    if (Number.isFinite(lat) && Number.isFinite(lng)) {
+      const link = h("a", {
+        href: "https://www.google.com/maps?q=" + lat + "," + lng,
+        target: "_blank",
+        rel: "noopener noreferrer",
+        style: "color:#e5b567"
+      }, "Abrir no mapa");
+      status.append("Localização (precisão ~" + prec + " m, há " + min + " min): ", link);
+      return;
+    }
+  }
+  status.append(r);
+}
+
+function acompanhar(ref, status) {
+  status.className = "status aviso";
+  status.textContent = "Comando enviado. Aguardando o aparelho…";
+  let temporizador = null;
+  let parar = () => {};
+  parar = onSnapshot(ref, (snap) => {
+    const c = snap.data();
+    if (!c || c.status === "pendente") return;
+    parar();
+    if (temporizador) clearTimeout(temporizador);
+    mostrarResultado(c, status);
+  });
+  temporizador = setTimeout(() => {
+    parar();
+    status.className = "status erro";
+    status.textContent = "Sem resposta. O aparelho está ligado, com internet e recebendo comandos?";
+  }, 120000);
+}
+
+async function enviar(deviceId, tipo, status) {
+  try {
+    const ref = doc(collection(db, "dispositivos", deviceId, "comandos"));
+    await setDoc(ref, { tipo, status: "pendente", criadoEm: serverTimestamp() });
+    acompanhar(ref, status);
+  } catch (e) {
+    status.className = "status erro";
+    status.textContent = "Não foi possível enviar o comando. Confira as regras do Firestore.";
+  }
+}
+
+function acao(icone, texto, aoClicar, classe) {
+  const b = h("button", { class: "acao" + (classe ? " " + classe : "") },
+    h("span", {}, icone), texto);
+  b.onclick = aoClicar;
+  return b;
+}
+
+/* ---------- Seções ---------- */
+
+async function telaInicio() {
+  const aparelhos = await carregarAparelhos();
+  const ultimo = aparelhos.reduce((m, a) => Math.max(m, ms(a.estado.ultimoContato)), 0);
+  const comLocal = aparelhos.filter((a) => a.estado.localizacaoPermitida).length;
+  const comApagar = aparelhos.filter((a) => a.estado.apagarHabilitado).length;
+
+  const irAparelhos = h("button", { class: "btn" }, "Ver aparelhos");
+  irAparelhos.onclick = () => {
+    secao = "aparelhos";
+    render(auth.currentUser);
+  };
+
+  const stat = (rotulo, valor) =>
+    h("div", { class: "cartao" }, h("small", { class: "muted" }, rotulo), h("div", { class: "stat-valor" }, valor));
+
+  const no = h("div", {},
+    h("h1", {}, "Painel de controle"),
+    h("p", { class: "muted" }, "Olá! Veja seus aparelhos vinculados."),
+    h("div", { class: "cartao hero" },
+      iconeEscudo(84, aparelhos.length ? "#34d399" : "#fb923c"),
+      h("div", {},
+        h("strong", {}, aparelhos.length
+          ? aparelhos.length + " aparelho(s) vinculado(s)"
+          : "Nenhum aparelho vinculado"),
+        h("p", { class: "muted" }, aparelhos.length
+          ? "Último contato: " + (ultimo ? new Date(ultimo).toLocaleString("pt-BR") : "sem registro")
+          : "No app, abra Dispositivos → Painel remoto, gere um código e vincule na aba Vincular."),
+        aparelhos.length ? irAparelhos : h("span", {}))),
+    h("div", { class: "stats" },
+      stat("Aparelhos", String(aparelhos.length)),
+      stat("Com localização permitida", comLocal + " de " + aparelhos.length),
+      stat("Com apagamento remoto habilitado", comApagar + " de " + aparelhos.length))
+  );
+  return no;
+}
+
+function cartaoAparelho(a) {
+  const est = a.estado;
+  const status = h("p", { class: "status" }, "");
+
+  const form = h("div", { class: "cartao interno" });
+  form.hidden = true;
+  const senhaCmd = h("input", { type: "password", autocomplete: "off" });
+  const digitado = h("input", { autocomplete: "off", placeholder: "APAGAR" });
+  const confirmar = h("button", { class: "btn perigo" }, "Apagar este aparelho agora");
+  confirmar.onclick = async () => {
+    status.className = "status erro";
+    if (digitado.value.trim() !== "APAGAR") {
+      status.textContent = "Digite APAGAR para confirmar.";
+      return;
+    }
+    const atual = await lerEstado(a.id);
+    if (!atual.apagarHabilitado) {
+      status.textContent = "O apagamento remoto não está habilitado neste aparelho.";
+      return;
+    }
+    if (!atual.saltComando || !atual.desafio) {
+      status.textContent = "O aparelho ainda não publicou os dados do desafio. Tente de novo em instantes.";
+      return;
+    }
+    if (!senhaCmd.value) {
+      status.textContent = "Digite a senha de comando.";
+      return;
+    }
+    try {
+      const ref = doc(collection(db, "dispositivos", a.id, "comandos"));
+      const prova = await calcularProva(senhaCmd.value, atual.saltComando, atual.desafio, ref.id);
+      senhaCmd.value = "";
+      digitado.value = "";
+      await setDoc(ref, {
+        tipo: "apagar",
+        status: "pendente",
+        criadoEm: serverTimestamp(),
+        desafio: atual.desafio,
+        prova
+      });
+      form.hidden = true;
+      acompanhar(ref, status);
+    } catch (e) {
+      status.textContent = "Não foi possível enviar o comando.";
+    }
+  };
+  form.append(
+    h("p", { class: "erro" }, "Isto apaga TODOS os dados do aparelho, sem volta."),
+    h("label", {}, "Senha de comando"), senhaCmd,
+    h("label", {}, "Digite APAGAR para confirmar"), digitado,
+    confirmar
+  );
+
+  const remover = h("button", { class: "btn sec" }, "Remover do painel");
+  remover.onclick = async () => {
+    if (!confirm("Remover este aparelho do painel?")) return;
+    try { await deleteDoc(doc(db, "dispositivos", a.id, "estado", "atual")); } catch (e) {}
+    await deleteDoc(doc(db, "dispositivos", a.id));
+    render(auth.currentUser);
+  };
+
+  return h("div", { class: "cartao" },
+    h("div", { class: "topo" },
+      iconeEscudo(26),
+      h("div", {},
+        h("strong", {}, a.nome),
+        h("div", {}, h("small", { class: "muted" },
+          "ID " + a.id.slice(0, 8) + " · Android " + (est.android || "?") +
+          " · último contato: " + quando(est.ultimoContato))))),
+    h("div", { class: "chips" },
+      chip("Localização: " + (est.localizacaoPermitida ? "permitida" : "não permitida"),
+        est.localizacaoPermitida ? "verde" : "alerta"),
+      chip("Apagamento remoto: " + (est.apagarHabilitado ? "habilitado" : "desligado"),
+        est.apagarHabilitado ? "alerta" : "ouro")),
+    h("div", { class: "grade" },
+      acao("🔒", "Bloquear cofre", () => enviar(a.id, "bloquear", status)),
+      acao("🚪", "Encerrar sessões", () => enviar(a.id, "encerrar", status)),
+      acao("📍", "Localizar", () => enviar(a.id, "localizar", status)),
+      acao("💾", "Pedir backup", () => enviar(a.id, "pedir_backup", status)),
+      acao("🗑️", "Apagar aparelho…", () => { form.hidden = !form.hidden; }, "perigo")),
+    form,
+    status,
+    remover
+  );
+}
+
+async function telaAparelhos() {
+  const aparelhos = await carregarAparelhos();
+  const no = h("div", {},
+    h("h1", {}, "Aparelhos"),
+    h("p", { class: "muted" }, "Controle seus aparelhos à distância."));
+  if (!aparelhos.length) {
+    no.append(h("p", { class: "muted" }, "Nenhum aparelho vinculado."));
+  }
+  for (const a of aparelhos) no.append(cartaoAparelho(a));
+  return no;
+}
+
+function telaVincular(user) {
+  const aviso = h("p", {}, "");
+  const codigo = h("input", { autocomplete: "off", placeholder: "ABCD-EFGH" });
+  const vincular = h("button", { class: "btn" }, "Vincular aparelho");
+  vincular.onclick = async () => {
+    const c = codigo.value.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+    aviso.className = "erro";
+    if (c.length !== 8) {
+      aviso.textContent = "O código tem 8 caracteres.";
+      return;
+    }
+    try {
+      const ref = doc(db, "pareamentos", c);
+      const snap = await getDoc(ref);
+      if (!snap.exists()) {
+        aviso.textContent = "Código não encontrado.";
+        return;
+      }
+      const d = snap.data();
+      const idade = Date.now() - d.criadoEm.toMillis();
+      if (idade > 10 * 60 * 1000) {
+        await deleteDoc(ref);
+        aviso.textContent = "Código expirado. Gere outro no app.";
+        return;
+      }
+      await setDoc(doc(db, "dispositivos", d.deviceUid), {
+        donoUid: user.uid,
+        nome: String(d.nome || "Aparelho").slice(0, 60),
+        vinculadoEm: serverTimestamp()
+      });
+      await deleteDoc(ref);
+      codigo.value = "";
+      aviso.className = "ok";
+      aviso.textContent = "Aparelho vinculado. Veja na aba Aparelhos.";
+    } catch (e) {
+      aviso.textContent = "Falha ao vincular. Confira as regras do Firestore.";
+    }
+  };
+  return h("div", {},
+    h("h1", {}, "Vincular aparelho"),
+    h("p", { class: "muted" }, "No app: Dispositivos → Painel remoto → Conectar ao painel."),
+    h("div", { class: "cartao" },
+      h("label", {}, "Código mostrado no app"),
+      codigo, vincular, aviso),
+    h("div", { class: "cartao" },
+      h("small", { class: "muted" }, "Conta"),
+      h("div", {}, user.email),
+      h("small", { class: "muted mono" }, "UID: " + user.uid))
+  );
+}
+
+async function telaAtividade() {
+  const aparelhos = await carregarAparelhos();
+  const linhas = [];
+  for (const a of aparelhos) {
+    try {
+      const snap = await getDocs(query(
+        collection(db, "dispositivos", a.id, "comandos"),
+        orderBy("criadoEm", "desc"), limit(10)));
+      snap.forEach((d) => linhas.push({ aparelho: a.nome, ...d.data() }));
+    } catch (e) {
+      // sem permissão ou sem comandos: ignora
+    }
+  }
+  linhas.sort((x, y) => ms(y.criadoEm) - ms(x.criadoEm));
+
+  const no = h("div", {},
+    h("h1", {}, "Atividade"),
+    h("p", { class: "muted" }, "Comandos enviados recentemente."));
+  if (!linhas.length) no.append(h("p", { class: "muted" }, "Nenhum comando enviado ainda."));
+  for (const l of linhas.slice(0, 30)) {
+    no.append(
+      h("div", { class: "cartao linha" },
+        h("div", {},
+          h("strong", {}, ROTULOS[l.tipo] || String(l.tipo)),
+          h("div", {}, h("small", { class: "muted" },
+            l.aparelho + " · " + quando(l.criadoEm) +
+            (l.resultado ? " · " + resumo(l.resultado) : "")))),
+        seloStatus(l.status))
+    );
+  }
+  return no;
+}
+
+/* ---------- Início ---------- */
+
+onAuthStateChanged(auth, (user) => {
+  if (!user) {
+    clearTimeout(ocioso);
+    telaLogin("");
+    return;
+  }
+  reiniciarOcioso();
+  secao = "inicio";
+  render(user);
+});
+</script>
+</body>
+</html>
